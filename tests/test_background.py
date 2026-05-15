@@ -44,6 +44,26 @@ def test_rejects_boxed_obstructed_bottle_component():
         select_bottle_component(mask)
 
 
+def test_accepts_tightly_cropped_tapered_bottle_component():
+    mask = np.zeros((200, 100), dtype=np.uint8)
+    put_rect(mask, 42, 57, 4, 42, 255)
+    put_rect(mask, 32, 68, 38, 70, 255)
+    put_rect(mask, 22, 78, 66, 196, 255)
+
+    component = select_bottle_component(mask)
+
+    assert component.minimum_x == 22
+    assert component.maximum_x == 78
+
+
+def test_rejects_tightly_cropped_untapered_foreground_component():
+    mask = np.zeros((200, 100), dtype=np.uint8)
+    put_rect(mask, 22, 78, 4, 196, 255)
+
+    with pytest.raises(BottleNotFound):
+        select_bottle_component(mask)
+
+
 def test_rejects_large_low_alpha_context_near_bottle():
     mask = np.zeros((140, 140), dtype=np.uint8)
     put_rect(mask, 67, 73, 10, 48, 255)

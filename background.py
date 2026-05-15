@@ -212,10 +212,13 @@ def component_score(mask: np.ndarray, component: Component) -> float | None:
         or component.height < image_height / 4
         or component.width < image_width / 45
         or not 2.4 <= aspect <= 7.5
-        or box_fraction > 0.55
     ):
         return None
-    if aspect > 3.0 and not has_neck_taper(image_width, component):
+
+    has_taper = aspect > 3.0 and has_neck_taper(image_width, component)
+    if aspect > 3.0 and not has_taper:
+        return None
+    if box_fraction > 0.55 and not has_taper:
         return None
 
     if aspect <= 3.4:
